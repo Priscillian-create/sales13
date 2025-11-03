@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="POS System">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏪</text></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cGF0aCBmaWxsPSIjMmMzZTUwIiBkPSJNMTQ4IDEyMGMwLTE3LjcgMTQuMy0zMiAzMi0zMnMzMiAxNC4zIDMyIDMyYzAgOC44LTMuNiAxNi43LTkuNCAyMi42bC0xMi4yIDEyLjJjLTIuOC0yLjgtNi42LTQuNC0xMC42LTQuNHMtNy44IDEuNi0xMC42IDQuNGwtMTIuMi0xMi4yYy01LjgtNS44LTkuNC0xMy44LTkuNC0yMi42IDAtMTcuNyAxNC4zLTMyIDMyLTMyMnMzMiAxNC4zIDMyIDMyYzAgOC44LTMuNiAxNi43LTkuNCAyMi42bDQuNiA0LjZjNS44IDUuOCAxNS4yIDUuOCAyMXMtNS44IDE1LjItNS44IDIxbC00LjYgNC42YzUuOCA1LjggMTMuOCA5LjQgMjIuNiA5LjQgMTcuNyAwIDMyLTE0LjMgMzItMzJ6TTE0OCAxMjBjMC04LjgtNy4yLTE2LTE2LTE2cy0xNiA3LjItMTYgMTYgNy4yIDE2IDE2IDE2IDE2LTcuMiAxNi0xNnoiLz48L3N2Zz4=">
-    <title>POS System</title>
+    <title>Pa Gerrys Mart POS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.2/dist/quagga.min.js"></script>
     <style>
@@ -353,7 +353,14 @@
             height: 24px; 
             border-radius: 4px; 
             cursor: pointer; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
         } 
+        
+        .cart-item-qty button:hover {
+            background: #e0e0e0;
+        }
         
         .cart-item-qty input { 
             width: 40px; 
@@ -1551,7 +1558,7 @@
     <div id="login-page" class="login-container">
         <div class="login-card">
             <div class="login-header">
-                <h1>POS System</h1>
+                <h1>Pa Gerrys Mart POS</h1>
                 <p>Point of Sale Management</p>
             </div>
             <div class="login-tabs">
@@ -1604,7 +1611,7 @@
     <div id="app-container" class="container" style="display: none;">
         <div id="sidebar" class="sidebar">
             <div class="logo">
-                <h1>POS System</h1>
+                <h1>Pa Gerrys Mart POS</h1>
                 <p>Point of Sale</p>
             </div>
             <ul class="nav-menu">
@@ -2582,7 +2589,7 @@
         let currentFilter = 'all';
         let currentUser = null;
         let settings = {
-            storeName: "POS System",
+            storeName: "Pa Gerrys Mart POS",
             storeAddress: "",
             storePhone: "",
             storeEmail: "",
@@ -4147,15 +4154,30 @@
                         <div class="cart-item-name">${item.name}</div>
                         <div class="cart-item-price">${formatCurrency(item.price)}</div>
                         <div class="cart-item-qty">
-                            <button onclick="decrementQuantity(${item.id})">-</button>
+                            <button class="decrement-qty" data-id="${item.id}">-</button>
                             <span>${item.quantity}</span>
-                            <button onclick="incrementQuantity(${item.id})">+</button>
+                            <button class="increment-qty" data-id="${item.id}">+</button>
                         </div>
                     </div>
                     <div class="cart-item-total">${formatCurrency(itemTotal)}</div>
                 `;
                 
                 cartItems.appendChild(cartItem);
+            });
+            
+            // Add event listeners to the new buttons
+            document.querySelectorAll('.increment-qty').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    incrementQuantity(productId);
+                });
+            });
+            
+            document.querySelectorAll('.decrement-qty').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    decrementQuantity(productId);
+                });
             });
             
             totalElement.textContent = formatCurrency(total);
@@ -4179,6 +4201,10 @@
             
             if (item && item.quantity > 1) {
                 item.quantity -= 1;
+                updateCart();
+            } else if (item && item.quantity === 1) {
+                // Remove item from cart if quantity would become 0
+                cart = cart.filter(cartItem => cartItem.id !== productId);
                 updateCart();
             }
         }
